@@ -27,20 +27,31 @@ import pysam
 
 
 def load_msp(path):
+    """Parse RFMix v2 .msp.tsv.
+
+    Header lines:
+      Line 1: '#Subpopulation order/codes: AFR=0\tEUR=1\tNAT=2'  (or space-separated)
+      Line 2: '#chm\tspos\tepos\tsgpos\tegpos\tn_snps\tSAMPLE1.0\tSAMPLE1.1\t...'
+    """
+    labels_by_index = {}
     with open(path) as fh:
-        header = None
-        for line in fh:
-            if line.startswith("#Subpopulation"):
-                continue
-            if line.startswith("#"):
-                header = line.lstrip("#").rstrip("\n").split("\t")
-                break
-        rows = []
-        for line in fh:
-            rows.append(line.rstrip("\n").split("\t"))
+        first = fh.readline()
+        if "Subpopulation" in first:
+            pairs = first.split(":", 1)[1].strip().replace("\t", " ").split()
+            for p in pairs:
+                lab, idx = p.split("=")
+                labels_by_index[int(idx)] = lab
+            header_line = fh.readline()
+        else:
+            header_line = first
+        header = header_line.lstrip("#").rstrip("\n").split("\t")
+        rows = [line.rstrip("\n").split("\t") for line in fh]
     fixed = ["chm", "spos", "epos", "sgpos", "egpos", "n_snps"]
     sample_hap_cols = header[len(fixed):]
-    return header, fixed, sample_hap_cols, rows
+    if not labels_by_index:
+        raise SystemExit("MSP file missing '#Subpopulation order/codes:' header line")
+    labels = [labels_by_index[i] for i in sorted(labels_by_index)]
+    return labels, fixed, sample_hap_cols, rows
 
 
 def build_block_index(rows):
@@ -74,14 +85,15 @@ def main():
     ap.add_argument("--vcf", required=True)
     ap.add_argument("--msp", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--ancestry-labels", required=True,
-                    help="comma-separated ancestry labels matching MSP integer codes (0,1,...)")
+    ap.add_argument("--ancestry-labels", default=None,
+                    help="(optional) override labels from MSP header; comma-separated, in integer-code order")
     args = ap.parse_args()
 
-    labels = args.ancestry_labels.split(",")
+    labels, fixed, sample_hap_cols, rows = load_msp(args.msp)
+    if args.ancestry_labels:
+        labels = args.ancestry_labels.split(",")
     K = len(labels)
-
-    header, fixed, sample_hap_cols, rows = load_msp(args.msp)
+    print(f"ancestry labels (in MSP integer-code order): {labels}")
     block_idx = build_block_index(rows)
 
     msp_samples = []

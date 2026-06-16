@@ -48,9 +48,26 @@ export PCAFORQTL_MAX_K="${PCAFORQTL_MAX_K:-50}"
 # ---- cis window for QTL ----
 export CIS_WINDOW_BP="${CIS_WINDOW_BP:-1000000}"
 
-# ---- Ancestry strata (GrafAnc 8-pop labels expected in manifest) ----
-export STRATA="AFR,EUR,AMR,EAS,SAS,OCN,MDE,ADMIXED_AFR_EUR"
-export MIN_N_PER_STRATUM="${MIN_N_PER_STRATUM:-100}"
+# ---- Ancestry strata ----
+# GrafAnc continental codes (first digit of AncGroupID):
+#   100 AFR  200 MEN  300 EUR  400 SAS  500 EAS  600 AMR  700 OCN  800 MIX
+# Sample manifest column `grafanc_group` should hold these 3-letter labels.
+export STRATA="AFR,MEN,EUR,SAS,EAS,AMR,OCN,MIX"
+
+# Pooling map for under-powered strata; format: "DEST<-SRC1+SRC2,..."
+# Example: pool Latin1 + Latin2 stays under AMR by default since AncGroupID
+# already collapses them. Add cross-continental pools here ONLY if you accept
+# the genetic-distance cost (do NOT pool SAS+EAS by default).
+export STRATUM_POOLING="${STRATUM_POOLING:-}"
+
+# Minimum samples required to run a stratified QTL scan.
+# Below this, the stratum is excluded from per-stratum runs but kept in the
+# pooled cross-ancestry analysis.
+export MIN_N_PER_STRATUM="${MIN_N_PER_STRATUM:-70}"
+
+# Hard floor — strata with N below this aren't even kept for cross-ancestry
+# (typically because GD estimates are too noisy).
+export MIN_N_HARD_FLOOR="${MIN_N_HARD_FLOOR:-15}"
 
 # ---- Tool binaries (override if not on PATH) ----
 export BCFTOOLS="${BCFTOOLS:-bcftools}"

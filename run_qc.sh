@@ -38,8 +38,7 @@ for entry in "${ALL_STEPS[@]}"; do
             "${PYTHON}" "${abs}" \
                 --vcf "${RESULTS_DIR}/01_harmonize/genotypes.qc.vcf.gz" \
                 --msp "${INPUT_RFMIX_MSP}" \
-                --out "${RESULTS_DIR}/04_local_ancestry/la_dosage.h5" \
-                --ancestry-labels "${ANCESTRY_LABELS:-AFR,EUR,AMR}"
+                --out "${RESULTS_DIR}/04_local_ancestry/la_dosage.h5"
             ;;
     esac
 done

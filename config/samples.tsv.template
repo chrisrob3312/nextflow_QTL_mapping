@@ -1,0 +1,4 @@
+sample_id	vcf_id	rnaseq_id	sex	age	blast_pct	dx_status	batch	grafanc_group	GD1	GD2	GD3	cyto_subtype
+SAMPLE001	S001_DNA	S001_RNA	F	8	92	diagnosis	batch1	AFR	0.12	-0.03	0.41	ETV6_RUNX1
+SAMPLE002	S002_DNA	S002_RNA	M	14	88	relapse	batch1	EUR	-0.21	0.18	-0.05	BCR_ABL1
+SAMPLE003	S003_DNA	S003_RNA	F	5	95	diagnosis	batch2	ADMIXED_AFR_EUR	-0.04	0.07	0.22	KMT2A_r

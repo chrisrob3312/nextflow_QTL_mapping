@@ -45,6 +45,14 @@ export SUBTYPE_COL="cyto_subtype"
 # PCAforQTL: BE = Buja-Eyuboglu permutation test; max PCs to consider
 export PCAFORQTL_MAX_K="${PCAFORQTL_MAX_K:-50}"
 
+# ---- Tractor (ancestry-deconvoluted dosage) thresholds ----
+# Minimum admixed-sample N to attempt Tractor-encoded per-ancestry QTL.
+# 2-way (e.g. AFR-EUR African American subset) is the primary head-to-head vs LAMatrix.
+# 3-way (e.g. AFR-EUR-AMR) is more demanding because each per-ancestry term
+# gets a slice of the dosage; lowered to 75 per user instruction.
+export TRACTOR_MIN_N_2WAY="${TRACTOR_MIN_N_2WAY:-100}"
+export TRACTOR_MIN_N_3WAY="${TRACTOR_MIN_N_3WAY:-75}"
+
 # ---- cis window for QTL ----
 export CIS_WINDOW_BP="${CIS_WINDOW_BP:-1000000}"
 

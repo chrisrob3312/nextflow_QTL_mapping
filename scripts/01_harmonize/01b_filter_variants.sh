@@ -50,20 +50,48 @@ FILTERS=( -m2 -M2 -v snps -q "${MAF_GLOBAL}:minor" )
   | "${BCFTOOLS}" view --threads "${THREADS}" "${FILTERS[@]}" -Oz -o "${GLOBAL_VCF}"
 "${TABIX}" -f -p vcf "${GLOBAL_VCF}"
 
+echo -e "stratum\tN\tstatus" > "${OUT}/stratum_status.tsv"
+
+# Pass 1: count samples per declared stratum; collect OTHER pool from <hard floor.
+declare -A STRATA_N
 IFS=',' read -ra STRATA_ARR <<< "${STRATA}"
 for s in "${STRATA_ARR[@]}"; do
     awk -F'\t' -v s="$s" -v keep="${KEEP}" '
         BEGIN { while ((getline x < keep) > 0) k[x]=1 }
-        NR>1 && ($1 in k) && $9==s { print $2 }
+        NR>1 && ($1 in k) && $9==s { print $1 }
+    ' "${SAMPLE_MANIFEST}" > "${OUT}/sites_by_stratum/${s}.sample_ids.txt"
+    STRATA_N[$s]=$(wc -l < "${OUT}/sites_by_stratum/${s}.sample_ids.txt")
+done
+
+> "${OUT}/sites_by_stratum/OTHER.sample_ids.txt"
+for s in "${STRATA_ARR[@]}"; do
+    n=${STRATA_N[$s]}
+    if (( n < MIN_N_HARD_FLOOR )); then
+        cat "${OUT}/sites_by_stratum/${s}.sample_ids.txt" \
+            >> "${OUT}/sites_by_stratum/OTHER.sample_ids.txt"
+        echo -e "${s}\t${n}\tpooled_to_OTHER" >> "${OUT}/stratum_status.tsv"
+        rm "${OUT}/sites_by_stratum/${s}.sample_ids.txt"
+    fi
+done
+N_OTHER=$(wc -l < "${OUT}/sites_by_stratum/OTHER.sample_ids.txt")
+[[ ${N_OTHER} -gt 0 ]] && echo -e "OTHER\t${N_OTHER}\tpooled" >> "${OUT}/stratum_status.tsv"
+
+# Pass 2: emit per-stratum sample lists + per-stratum MAF-filtered site lists.
+# Stratified QTL only for strata with N >= MIN_N_PER_STRATUM; smaller strata
+# remain available for the pooled cross-ancestry run.
+emit_stratum() {
+    local s="$1" ids="$2" n
+    n=$(wc -l < "${ids}")
+    awk -F'\t' -v ids="${ids}" '
+        BEGIN { while ((getline x < ids) > 0) k[x]=1 }
+        NR>1 && ($1 in k) { print $2 }
     ' "${SAMPLE_MANIFEST}" > "${OUT}/sites_by_stratum/${s}.samples.txt"
 
-    n=$(wc -l < "${OUT}/sites_by_stratum/${s}.samples.txt")
     if (( n < MIN_N_PER_STRATUM )); then
-        warn "stratum ${s} N=${n} < MIN_N_PER_STRATUM=${MIN_N_PER_STRATUM}; flagged"
-        echo "${s}	${n}	below_min" >> "${OUT}/stratum_status.tsv"
-        continue
+        echo -e "${s}\t${n}\tbelow_min_pooled_only" >> "${OUT}/stratum_status.tsv"
+        return
     fi
-    echo "${s}	${n}	ok" >> "${OUT}/stratum_status.tsv"
+    echo -e "${s}\t${n}\tok" >> "${OUT}/stratum_status.tsv"
 
     "${BCFTOOLS}" view --threads "${THREADS}" -S "${OUT}/sites_by_stratum/${s}.samples.txt" \
         --force-samples "${GLOBAL_VCF}" -Ou \
@@ -71,6 +99,11 @@ for s in "${STRATA_ARR[@]}"; do
       | "${BCFTOOLS}" view -e "MAF<${MAF_STRATUM}" -Ou \
       | "${BCFTOOLS}" query -f '%CHROM\t%POS\t%ID\n' \
       > "${OUT}/sites_by_stratum/${s}.sites.tsv"
+}
+
+for ids in "${OUT}/sites_by_stratum"/*.sample_ids.txt; do
+    s=$(basename "${ids}" .sample_ids.txt)
+    emit_stratum "${s}" "${ids}"
 done
 
 log "wrote ${GLOBAL_VCF} and per-stratum site lists"

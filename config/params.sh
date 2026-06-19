@@ -63,10 +63,11 @@ export STRATUM_POOLING="${STRATUM_POOLING:-}"
 # Minimum samples required to run a stratified QTL scan.
 # Below this, the stratum is excluded from per-stratum runs but kept in the
 # pooled cross-ancestry analysis.
-export MIN_N_PER_STRATUM="${MIN_N_PER_STRATUM:-70}"
+export MIN_N_PER_STRATUM="${MIN_N_PER_STRATUM:-40}"
 
-# Hard floor — strata with N below this aren't even kept for cross-ancestry
-# (typically because GD estimates are too noisy).
+# Hard floor — strata with N below this are relabeled as "OTHER" and pooled
+# together for the cross-ancestry run (they're too small to estimate
+# stratum-specific GD effects reliably on their own, but we keep the samples).
 export MIN_N_HARD_FLOOR="${MIN_N_HARD_FLOOR:-15}"
 
 # ---- Tool binaries (override if not on PATH) ----

@@ -56,6 +56,16 @@ export TRACTOR_MIN_N_3WAY="${TRACTOR_MIN_N_3WAY:-75}"
 # ---- cis window for QTL ----
 export CIS_WINDOW_BP="${CIS_WINDOW_BP:-1000000}"
 
+# ---- Suggestive p-value threshold (used downstream for fine-mapping triggers
+# and sensitivity-comparison filtering) ----
+export SUGGESTIVE_P="${SUGGESTIVE_P:-1e-5}"
+
+# ---- Fine-mapping (SuSiE / MESuSiE) ----
+export SUSIE_L_MAX="${SUSIE_L_MAX:-10}"
+export SUSIE_COVERAGE="${SUSIE_COVERAGE:-0.95}"
+export MESUSIE_L_MAX="${MESUSIE_L_MAX:-10}"
+export MESUSIE_COVERAGE="${MESUSIE_COVERAGE:-0.95}"
+
 # ---- Ancestry strata ----
 # GrafAnc continental codes (first digit of AncGroupID):
 #   100 AFR  200 MEN  300 EUR  400 SAS  500 EAS  600 AMR  700 OCN  800 MIX

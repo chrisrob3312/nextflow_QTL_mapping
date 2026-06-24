@@ -1,0 +1,28 @@
+# GWAS summary-statistics manifest for colocalization.
+# Tab-separated; one row per GWAS trait to colocalize against.
+# Required columns are fixed; you can have extra columns that are ignored.
+#
+# Columns:
+#   trait        Short label used in output filenames (no spaces / slashes).
+#   file         Absolute path to the GWAS sumstat file (gzipped TSV/CSV ok).
+#   build        Genome build of GWAS positions: GRCh37 or GRCh38.
+#   col_chr      Column name in sumstats holding chromosome.
+#   col_pos      Column name holding base-pair position.
+#   col_snp      Column name holding rsID / variant id (optional, "." if absent).
+#   col_ea       Column name holding effect allele.
+#   col_oa       Column name holding other (non-effect) allele.
+#   col_beta     Column name holding effect size.
+#   col_se       Column name holding standard error of beta.
+#   col_p        Column name holding p-value.
+#   col_n        Column name holding per-variant N (optional, "." if absent).
+#   default_n    Fallback total sample size if col_n is "."  (integer).
+#   type         "cc" (case-control) or "quant".
+#   cc_ratio     Case/total ratio for cc traits (e.g. 0.18); "." for quant traits.
+#   ancestry     Ancestry label of the GWAS (e.g. EUR, AFR, EAS, MULTI).
+#                Used to weight the multi-ancestry coloc summary.
+#
+# Example rows below — replace with your actual GWAS sumstats. Lines beginning
+# with '#' are ignored.
+trait	file	build	col_chr	col_pos	col_snp	col_ea	col_oa	col_beta	col_se	col_p	col_n	default_n	type	cc_ratio	ancestry
+BALL_Vijayakrishnan2018	/path/to/Vijayakrishnan_2018_BALL.tsv.gz	GRCh37	chr	bp	rsid	A1	A2	beta	se	p	N	13212	cc	0.18	EUR
+BALL_PanScan_AFR	/path/to/PanScan_BALL_AFR.tsv.gz	GRCh38	chrom	position	.	effect_allele	other_allele	effect	stderr	pvalue	.	2400	cc	0.22	AFR
